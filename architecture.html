@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Architecture — SREE AMMAN PACKERS</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--blue:#1a3c6b;--blue-dark:#0d2347;--bg:#f8fafc;--card:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;--accent:#2563eb;--radius:16px}
+    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+    .hero{background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue) 50%,#1e4d8c 100%);color:#fff;padding:60px 24px 48px;text-align:center}
+    .hero h1{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;margin-bottom:10px;letter-spacing:-.02em}
+    .hero p{font-size:1.05rem;opacity:.8;max-width:600px;margin:0 auto}
+    .container{max-width:1100px;margin:0 auto;padding:40px 24px 80px}
+    .section{margin-bottom:48px}
+    .section-title{font-size:1.4rem;font-weight:800;color:var(--blue);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+    .section-title .num{background:var(--accent);color:#fff;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;flex-shrink:0}
+    .section-desc{color:var(--muted);font-size:.92rem;margin-bottom:20px}
+    .diagram-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:32px 24px;box-shadow:0 4px 24px rgba(0,0,0,.06);overflow-x:auto}
+    .diagram-card .mermaid{display:flex;justify-content:center}
+    .legend{margin-top:14px;font-size:.82rem;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+    .legend span{display:inline-flex;align-items:center;gap:4px}
+    table.stack{width:100%;border-collapse:collapse;font-size:.9rem}
+    table.stack th{background:var(--blue);color:#fff;padding:12px 16px;text-align:left;font-weight:600}
+    table.stack td{padding:11px 16px;border-bottom:1px solid var(--border)}
+    table.stack tr:nth-child(even) td{background:#f8fafc}
+    .file-tree{background:#1e293b;color:#e2e8f0;border-radius:var(--radius);padding:24px 28px;font-family:'Fira Code','Cascadia Code',monospace;font-size:.85rem;line-height:1.8;white-space:pre;overflow-x:auto}
+    .file-tree .dir{color:#60a5fa;font-weight:600}
+    .file-tree .comment{color:#64748b}
+    @media(max-width:768px){.diagram-card{padding:16px 8px}.container{padding:24px 12px 60px}}
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🏗️ System Architecture</h1>
+  <p>SREE AMMAN PACKERS — Existing System Block Diagrams</p>
+</div>
+
+<div class="container">
+
+  <!-- 1. HIGH-LEVEL ARCHITECTURE -->
+  <div class="section">
+    <h2 class="section-title"><span class="num">1</span> High-Level System Architecture</h2>
+    <p class="section-desc">3-tier architecture: Client → Flask Backend → SQLite Database</p>
+    <div class="diagram-card">
+      <pre class="mermaid">
+graph TB
+    subgraph CLIENT["🖥️ CLIENT LAYER — Browser"]
+        direction LR
+        FE["Frontend\nHTML + CSS + JS"]
+        LS["LocalStorage\n(Cart & Auth Token)"]
+    end
+
+    subgraph SERVER["⚙️ SERVER LAYER — localhost:5000"]
+        direction LR
+        FL["Flask App\n(app.py)"]
+        CORS["Flask-CORS\nMiddleware"]
+        AUTH["Auth Middleware\n(require_auth)"]
+    end
+
+    subgraph DATA["💾 DATA LAYER"]
+        direction LR
+        DB["SQLite\n(database.db)"]
+        IMG["File System\n(images/)"]
+    end
+
+    subgraph EXTERNAL["🌐 EXTERNAL SERVICES"]
+        W3F["Web3Forms API\n(Contact Form)"]
+        FA["Font Awesome CDN"]
+    end
+
+    CLIENT -->|"REST API — JSON\nHTTP Fetch"| SERVER
+    SERVER -->|"SQL Queries"| DATA
+    FE -->|"HTTPS POST"| W3F
+    FE -->|"CDN Load"| FA
+    LS <-->|"Read/Write"| FE
+
+    style CLIENT fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    style SERVER fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    style DATA fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    style EXTERNAL fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#831843
+      </pre>
+    </div>
+  </div>
+
+  <!-- 2. FRONTEND PAGES -->
+  <div class="section">
+    <h2 class="section-title"><span class="num">2</span> Frontend Pages & Navigation</h2>
+    <p class="section-desc">9 HTML pages — 7 public + 2 admin</p>
+    <div class="diagram-card">
+      <pre class="mermaid">
+graph LR
+    subgraph PUBLIC["📦 PUBLIC PAGES"]
+        IDX["index.html\n• Hero & About\n• 3D Box Viewer\n• Sustainability\n• Contact Form\n• Chatbot"]
+        PROD["products.html\n• Catalog Grid\n• Ply/Color Filters\n• Bulk Pricing\n• Add to Cart"]
+        PD["product-detail.html\n• Product Specs\n• Pricing Tiers"]
+        SRC["sourcing.html\n• Cotton Sourcing"]
+        PRC["process.html\n• 7 Mfg Steps"]
+        QT["quote.html\n• Quote Form\n• Order Summary"]
+        QTR["quote-track.html\n• Track by ID\n• Status Timeline"]
+    end
+
+    subgraph ADMIN["🔐 ADMIN PAGES"]
+        AL["admin-login.html\n• Login / Reset PW"]
+        AD["admin.html\n• Dashboard\n• CRUD Products\n• Manage Quotes"]
+    end
+
+    IDX --> PROD
+    PROD --> PD
+    PROD --> QT
+    QT --> QTR
+    AL --> AD
+
+    style PUBLIC fill:#eff6ff,stroke:#3b82f6,stroke-width:2px,color:#1e3a5f
+    style ADMIN fill:#fef2f2,stroke:#ef4444,stroke-width:2px,color:#7f1d1d
+      </pre>
+    </div>
+  </div>
+
+  <!-- 3. BACKEND API ROUTES -->
+  <div class="section">
+    <h2 class="section-title"><span class="num">3</span> Backend API Routes</h2>
+    <p class="section-desc">Flask REST API — grouped by module</p>
+    <div class="diagram-card">
+      <pre class="mermaid">
+graph TD
+    subgraph APP["Flask App — app.py — Port 5000"]
+        subgraph A["🔑 AUTH"]
+            A1["POST /api/auth/login"]
+            A2["POST /api/auth/logout"]
+            A3["GET /api/auth/me"]
+            A4["POST /api/auth/forgot-password"]
+            A5["POST /api/auth/reset-password"]
+        end
+
+        subgraph P["📦 PRODUCTS"]
+            P1["GET /api/products — Public"]
+            P2["GET /api/admin/products"]
+            P3["POST /api/admin/products"]
+            P4["PATCH /api/admin/products/:id"]
+            P5["DELETE /api/admin/products/:id"]
+        end
+
+        subgraph Q["📝 QUOTES"]
+            Q1["POST /api/quotes — Public"]
+            Q2["GET /api/quotes"]
+            Q3["PATCH /api/quotes/:id/status"]
+            Q4["GET /api/quotes/track/:id — Public"]
+        end
+
+        subgraph U["👤 ADMIN USERS"]
+            U1["GET /api/admin/users"]
+            U2["POST /api/admin/users"]
+            U3["DELETE /api/admin/users/:id"]
+        end
+
+        subgraph AN["📊 ANALYTICS"]
+            AN1["GET /api/admin/analytics"]
+        end
+
+        subgraph UP["📸 UPLOAD"]
+            UP1["POST /api/admin/upload-image"]
+        end
+    end
+
+    style A fill:#dbeafe,stroke:#2563eb,color:#1e3a5f
+    style P fill:#dcfce7,stroke:#16a34a,color:#14532d
+    style Q fill:#fef9c3,stroke:#ca8a04,color:#713f12
+    style U fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    style AN fill:#f3e8ff,stroke:#9333ea,color:#3b0764
+    style UP fill:#fdf4ff,stroke:#c026d3,color:#4a044e
+      </pre>
+    </div>
+    <div class="legend">
+      <span>🔒 Protected = Requires Bearer Token</span>
+      <span>👑 Superadmin = Role-restricted</span>
+      <span>🌐 Public = No auth needed</span>
+    </div>
+  </div>
+
+  <!-- 4. DATABASE SCHEMA -->
+  <div class="section">
+    <h2 class="section-title"><span class="num">4</span> Database Schema (SQLite)</h2>
+    <p class="section-desc">6 tables with foreign key relationships</p>
+    <div class="diagram-card">
+      <pre class="mermaid">
+erDiagram
+    product {
+        INTEGER id PK
+        TEXT name
+        INTEGER ply_type
+        TEXT color
+        REAL length
+        REAL width
+        REAL height
+        REAL price_estimate
+        TEXT image_url
+    }
+
+    quote_request {
+        INTEGER id PK
+        TEXT customer_name
+        TEXT customer_email
+        TEXT customer_phone
+        TEXT company
+        TEXT city
+        TEXT delivery_timeline
+        TEXT notes
+        TEXT status
+        TIMESTAMP created_at
+    }
+
+    quote_item {
+        INTEGER id PK
+        INTEGER quote_id FK
+        INTEGER product_id FK
+        INTEGER quantity
+    }
+
+    admin_user {
+        INTEGER id PK
+        TEXT email
+        TEXT password_hash
+        TEXT name
+        TEXT role
+        TIMESTAMP created_at
+    }
+
+    admin_session {
+        TEXT token PK
+        INTEGER user_id FK
+        TIMESTAMP expires_at
+    }
+
+    password_reset {
+        TEXT token PK
+        TEXT email
+        TIMESTAMP expires_at
+    }
+
+    quote_request ||--o{ quote_item : "has items"
+    product ||--o{ quote_item : "referenced by"
+    admin_user ||--o{ admin_session : "has sessions"
+      </pre>
+    </div>
+  </div>
+
+  <!-- 5. CUSTOMER FLOW -->
+  <div class="section">
+    <h2 class="section-title"><span class="num">5</span> Customer Quote Journey</h2>
+    <p class="section-desc">End-to-end flow: Browse → Cart → Submit Quote → Track</p>
+    <div class="diagram-card">
+      <pre class="mermaid">
+sequenceDiagram
+    actor Customer
+    participant Browser
+    participant LocalStorage
+    participant Flask as Flask API
+    participant DB as SQLite
+
+    Note over Customer,DB: BROWSE & ADD TO CART
+    Customer->>Browser: Visit products.html
+    Browser->>Flask: GET /api/products
+    Flask->>DB: SELECT * FROM product
+    DB-->>Flask: Product rows
+    Flask-->>Browser: JSON product list
+    Customer->>Browser: Click ADD (qty 100)
+    Browser->>LocalStorage: Save cart items
+
+    Note over Customer,DB: SUBMIT QUOTE
+    Customer->>Browser: Go to quote.html
+    Browser->>LocalStorage: Read cart
+    Customer->>Browser: Fill form + Submit
+    Browser->>Flask: POST /api/quotes
+    Flask->>DB: INSERT quote_request
+    Flask->>DB: INSERT quote_item (each)
+    DB-->>Flask: quote_id = 5
+    Flask-->>Browser: quote_id 5
+    Browser->>LocalStorage: Clear cart
+    Browser-->>Customer: Quote #5 Submitted!
+
+    Note over Customer,DB: TRACK QUOTE
+    Customer->>Browser: quote-track.html?id=5
+    Browser->>Flask: GET /api/quotes/track/5
+    Flask->>DB: SELECT WHERE id=5
+    Flask-->>Browser: Status JSON
+    Browser-->>Customer: Show timeline
+      </pre>
+    </div>
+  </div>
+
+  <!-- 6. ADMIN FLOW -->
+  <div class="section">
+    <h2 class="section-title"><span class="num">6</span> Admin Management Flow</h2>
+    <p class="section-desc">Login → Dashboard → Manage quotes & products</p>
+    <div class="diagram-card">
+      <pre class="mermaid">
+sequenceDiagram
+    actor Admin
+    participant Login as admin-login.html
+    participant Dashboard as admin.html
+    participant Flask as Flask API
+    participant DB as SQLite
+
+    Note over Admin,DB: AUTHENTICATION
+    Admin->>Login: Enter email + password
+    Login->>Flask: POST /api/auth/login
+    Flask->>DB: Verify credentials
+    DB-->>Flask: User found
+    Flask->>DB: INSERT admin_session
+    Flask-->>Login: token + name + role
+    Login->>Login: localStorage.setItem token
+    Login->>Dashboard: Redirect
+
+    Note over Admin,DB: DASHBOARD OPS
+    Dashboard->>Flask: GET /api/admin/analytics
+    Flask-->>Dashboard: Stats JSON
+    Dashboard->>Flask: PATCH /api/quotes/3/status
+    Flask->>DB: UPDATE status
+    Dashboard->>Flask: POST /api/admin/products
+    Flask->>DB: INSERT product
+      </pre>
+    </div>
+  </div>
+
+  <!-- 7. TECH STACK TABLE -->
+  <div class="section">
+    <h2 class="section-title"><span class="num">7</span> Technology Stack</h2>
+    <p class="section-desc">All technologies used in the current system</p>
+    <table class="stack">
+      <thead>
+        <tr><th>Layer</th><th>Technology</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Frontend</strong></td><td>HTML5 + Vanilla CSS + Vanilla JS</td><td>7 public pages + 2 admin pages</td></tr>
+        <tr><td><strong>Styling</strong></td><td>Custom CSS (styles.css — 47 KB)</td><td>Responsive, dark-blue theme, animations</td></tr>
+        <tr><td><strong>Icons</strong></td><td>Font Awesome 6.4 (CDN)</td><td>UI icons throughout</td></tr>
+        <tr><td><strong>Backend</strong></td><td>Python Flask</td><td>REST API + static file server</td></tr>
+        <tr><td><strong>Auth</strong></td><td>SHA-256 + Bearer Token</td><td>Session-based, 24hr expiry</td></tr>
+        <tr><td><strong>Database</strong></td><td>SQLite (database.db)</td><td>6 tables, local file</td></tr>
+        <tr><td><strong>CORS</strong></td><td>Flask-CORS</td><td>All origins for /api/*</td></tr>
+        <tr><td><strong>Contact</strong></td><td>Web3Forms</td><td>External email form</td></tr>
+        <tr><td><strong>Client Storage</strong></td><td>Browser LocalStorage</td><td>Cart + admin token</td></tr>
+        <tr><td><strong>Seed Script</strong></td><td>seed.py</td><td>Pre-populates 12 products</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 8. FILE STRUCTURE -->
+  <div class="section">
+    <h2 class="section-title"><span class="num">8</span> File Structure</h2>
+    <p class="section-desc">Complete project directory layout</p>
+    <div class="file-tree"><span class="dir">amman cotton box/</span>
+├── index.html              <span class="comment">← Homepage (hero, about, 3D viewer, contact)</span>
+├── products.html           <span class="comment">← Product catalog with filters</span>
+├── product-detail.html     <span class="comment">← Single product detail page</span>
+├── sourcing.html           <span class="comment">← Cotton sourcing information</span>
+├── process.html            <span class="comment">← 7-step manufacturing process</span>
+├── quote.html              <span class="comment">← Quote submission form</span>
+├── quote-track.html        <span class="comment">← Public quote tracking</span>
+├── admin-login.html        <span class="comment">← Admin authentication</span>
+├── admin.html              <span class="comment">← Admin dashboard (CRUD, analytics)</span>
+├── styles.css              <span class="comment">← Global stylesheet (47 KB)</span>
+├── script.js               <span class="comment">← Client-side logic (44 KB)</span>
+├── app.py                  <span class="comment">← Flask backend (REST API)</span>
+├── seed.py                 <span class="comment">← Database seeder (12 products)</span>
+├── database.db             <span class="comment">← SQLite database</span>
+├── requirements.txt        <span class="comment">← Python dependencies</span>
+├── logo.png                <span class="comment">← Company logo</span>
+└── <span class="dir">images/</span>                 <span class="comment">← Product & factory images</span>
+    ├── machine-main.jpg
+    ├── machine-2.jpg
+    ├── machine-image.jpg
+    ├── jump-machine.jpg
+    ├── working-employee.jpg
+    └── storage-unit.jpg</div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#e0f2fe',
+      primaryTextColor: '#0c4a6e',
+      primaryBorderColor: '#0284c7',
+      lineColor: '#64748b',
+      secondaryColor: '#fef3c7',
+      tertiaryColor: '#dcfce7',
+      fontSize: '14px',
+      fontFamily: 'Inter, system-ui, sans-serif'
+    },
+    sequence: { mirrorActors: false, actorMargin: 60, messageMargin: 40 },
+    flowchart: { curve: 'basis', padding: 16 },
+    er: { fontSize: 13 }
+  });
+</script>
+
+</body>
+</html>
